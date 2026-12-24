@@ -1,0 +1,9 @@
+<details {% if review %}open{% endif %}><summary>Import receipt or order</summary>
+<form method=post action="?week={{offset}}#stock">{{action('receive' if review else 'review')}}{{version()}}
+{% if review %}<input type=hidden name=reviewed value="{{review|tojson|forceescape}}">
+{% for id,name,n,loc,expiry in review %}<div class=field>{{n}} × {{name}} · location {{loc}} · {{expiry}}</div>{% endfor %}{% endif %}
+<label class=field>Order reference<input required name=ref value="{{request.form.get('ref','')}}" {% if review %}readonly{% endif %}></label>
+<label class=field>CSV · product name or barcode, packs, location ID, expiry<textarea required rows=4 name=lines {% if review %}readonly{% endif %} placeholder="Pasta,1,1,2028-01-01">{{request.form.get('lines','')}}</textarea></label>
+{% if not review %}<input type=file accept=".csv,.txt" id=receipt>{% endif %}
+<small>{% for l in g.locations %}{{l.id}} = {{l.name}} · {% endfor %}</small>
+<button>{{'Confirm delivery' if review else 'Review import'}}</button></form></details>

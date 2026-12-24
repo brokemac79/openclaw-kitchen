@@ -1,0 +1,6 @@
+<h2>Kitchen settings{% if demo %} · DEMO{% endif %}</h2>
+<form method=post>{{action('profile')}}
+{% for k,label,value,kind in [('name','Kitchen name',kitchen_name,'text'),('zone','Time zone',p.zone,'text'),('start','Dinner from',p.window[0],'time'),('end','Until',p.window[1],'time'),('diet','Diet & exclusions',cfg.diet,'text'),('appliances','Appliances',cfg.appliances,'text')] %}
+<label class=field>{{label}}<input type="{{kind}}" name="{{k}}" value="{{value}}" {% if loop.index<=4 %}required{% endif %}></label>{% endfor %}
+<label class=field>Sign-in<select name=login_mode><option value=required>Require password</option><option value=network {% if cfg.require_login is sameas false %}selected{% endif %}>No password · trusted network only</option></select></label><small>Without a password anyone who can reach Kitchen can view and change it.</small>
+{% if not demo %}<label class=field>Grocy API key · blank keeps existing<input type=password autocomplete=new-password name=key></label>{% endif %}<button>Save settings</button></form>

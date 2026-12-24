@@ -1,0 +1,8 @@
+<section id=recipes><h2>Cookbook</h2>
+{% for name,r in recipes.items() %}
+<details><summary>{{photo(name)}}<span>{{name}}</span><small>{{duration(r.minutes)}}</small></summary>
+<p class=method>{{r.method}}</p>
+<form method=post>{{action('save')}}<input type=hidden name=name value="{{name}}"><input type=hidden name=minutes value="{{r.minutes}}"><select aria-label="Dinner day" name=day>{% for d in dates %}<option value="{{loop.index0}}">{{d.strftime('%a %d %b')}} · {{p.days[loop.index0][0] or 'Empty'}}</option>{% endfor %}</select><button>Set dinner</button></form>
+<form method=post>{{action('recipe')}}<input type=hidden name=name value="{{name}}"><textarea name=method required rows=5>{{r.method}}</textarea><label>Minutes <input type=number min=1 max=1440 name=minutes value="{{r.minutes}}" required></label><button>Save changes</button></form>
+<form method=post>{{action('delete_recipe')}}<input type=hidden name=name value="{{name}}"><button>Delete recipe</button></form></details>{% endfor %}
+<details><summary>Add recipe</summary><form method=post>{{action('recipe')}}<input name=name required placeholder="Unique recipe name"><input type=number name=minutes required min=1 max=1440 placeholder="Total minutes"><textarea name=method rows=5 required placeholder="Ingredients and method"></textarea><button>Save recipe</button></form></details></section>

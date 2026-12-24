@@ -1,0 +1,18 @@
+services:
+  kitchen:
+    build: .
+    ports: ["127.0.0.1:${KITCHEN_PORT:-5197}:5197"]
+    environment:
+      KITCHEN_HOST: 127.0.0.1:${KITCHEN_PORT:-5197}
+      GROCY_URL: http://grocy/api
+      DEMO: ${DEMO:-0}
+    volumes: ["${DATA_VOLUME:-data}:/app/private"]
+    security_opt: ["no-new-privileges:true"]
+  grocy:
+    image: lscr.io/linuxserver/grocy:latest
+    ports: ["127.0.0.1:${GROCY_PORT:-9284}:80"]
+    volumes: ["grocy:/config"]
+volumes:
+  data: {}
+  demo: {}
+  grocy: {}

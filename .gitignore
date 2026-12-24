@@ -1,0 +1,8 @@
+private/
+__pycache__/
+
+.env*
+.venv/
+*.db*
+*.cred
+*.key

@@ -1,0 +1,101 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{{kitchen_name}}</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:0 5vw 120px;background:#faf6ec;color:#133c30;font:16px/1.45 system-ui;overflow-wrap:anywhere}
+header,nav,summary,article,form,.row{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}header{padding:19px 0;border-bottom:2px solid;margin-bottom:20px}
+b,h1,h2{font:bold 32px/1 Georgia;letter-spacing:-1.5px;margin:0}i,time,small{color:#ad401b}
+small,time,output{font:bold 12px/1.5 monospace;letter-spacing:.4px}
+a{color:inherit;text-decoration:none}nav{position:fixed;bottom:0;left:0;right:0;background:#10392e;color:#fff9e9;justify-content:center;gap:0;padding:9px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}
+nav a{flex:1;min-width:0;max-width:136px;text-align:center;font:bold clamp(10px,2.85vw,12px) system-ui;padding:5px 0}
+svg{display:block;margin:0 auto 4px;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+[aria-current]{color:#ffaf71}
+section{display:none}section:target,body:not(:has(section:target)) #today{display:block}
+main{background:#153f31;position:relative;isolation:isolate;overflow:hidden;border-radius:20px;color:white;min-height:clamp(375px,49vw,480px);display:flex;flex-direction:column;align-items:start;justify-content:end;padding:clamp(21px,4vw,44px)}
+main img,main:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+main:after{content:"";background:linear-gradient(0deg,#071e18fa,transparent 92%);z-index:-1}
+main small{background:#ffdf9a;color:#203e31;padding:6px 12px;border-radius:24px;margin-bottom:auto}
+h1{font-size:clamp(39px,6vw,67px);max-width:15ch;margin:35px 0 12px;letter-spacing:-.045em}
+h2{margin:26px 0 15px}article,details{padding:15px 0;border-bottom:1px solid #d7d4c6}
+summary{list-style:none;cursor:pointer;font-weight:650}summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:22px}details[open] summary:after{content:'−'}span{flex:1;min-width:0}
+summary img,article img{width:59px;height:62px;border-radius:10px;object-fit:cover}
+summary>small{max-width:10ch}form{flex-wrap:wrap;margin:14px 0}
+input,button,select,.cta{border:1px solid #c5c7b8;background:white;border-radius:11px;padding:12px;font:inherit;min-width:0;max-width:100%;min-height:46px}
+input,select{flex:auto}button,.cta{background:#154637;border:none;color:white;cursor:pointer;font-weight:650}
+.cta{background:#ffab70;color:#152f26;margin-top:20px;padding:12px 20px}
+button:hover,.cta:hover{filter:brightness(1.15)}#stock input[type=search]{width:100%;margin:15px 0}
+[hidden]{display:none!important}.warn{color:#ae3014;background:#ffe3cc;border-radius:6px;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:22px}
+.grid img{width:100%;height:200px;object-fit:cover;border-radius:14px}.grid strong{display:block;font: bold 23px Georgia}
+dialog{background:#11392e;color:white;border:0;border-radius:20px;padding:26px;width:min(92%,480px)}dialog::backdrop{background:#001a15ba}dialog output{display:block;font-size:40px;margin:15px 0}dialog button{background:#ffb680;color:#173e32;margin:5px}
+@media(min-width:800px){.spread{display:grid;grid-template-columns:1.4fr 1fr;gap:34px}header{padding:26px 0}}
+@media(max-width:430px){header b{font-size:26px}header small{max-width:10ch;text-align:right}summary{gap:8px}}
+.day{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+.moves{gap:4px;margin:20px 0}.moves button{width:44px;font-size:20px;padding:0}
+.moves button:disabled{opacity:.18}
+@media(max-width:520px){.day img{display:none}.day time{width:4ch}.day summary{min-height:56px}}
+.measure{display:flex;align-items:center;width:100%;gap:8px}.measure input,.qty{flex:none;width:84px}
+#empty{vertical-align:middle;min-height:24px;width:20px}
+.field,textarea{display:grid;width:100%;gap:5px;font:inherit}
+textarea{padding:12px;border-radius:12px}.method{white-space:pre-wrap}
+.plate{display:grid;place-items:center;background:#ffd798;color:#963819;font:bold italic 28px Georgia;width:46px;height:46px;flex:none;border:4px double;border-radius:100%}
+main .plate{position:absolute;right:-38px;top:-38px;z-index:-2;width:260px;height:260px;font-size:150px;border:16px double;transform:rotate(18deg)}
+main:after{background:linear-gradient(20deg,#062e23 24%,transparent 97%)}
+@media(max-width:520px){.day .plate{display:none}}
+</style>
+<script defer src="/static/kitchen.js"></script>
+{% macro photo(name) %}<i class=plate aria-hidden=true>{{(name or '·')[0]|upper}}</i>{% endmacro %}
+{% macro duration(m) %}{% if m>=60 %}{{m//60}}h {% endif %}{% if m%60 %}{{m%60}} min{% endif %}{% endmacro %}
+{% macro action(op) %}<input type=hidden name=rev value="{{rev}}"><input type=hidden name=op value="{{op}}">{% endmacro %}
+<header><a href="/#today"><b>{% if kitchen_name.endswith(' Kitchen') %}{{kitchen_name[:-7]}}<i>Kitchen</i>{% else %}{{kitchen_name}}{% endif %}</b></a><small>{{dates[today].strftime('%a %d %b') if today is not none else 'Weekly menu'}}</small></header>
+<nav>{% for id,title,path in [('today','Today','M2 17h20M4 15a8 8 0 0 1 16 0M12 7V4M10 4h4M5 20h14'),('week','Week','M3 5h18v16H3zM7 3v4M17 3v4M3 10h18M7 15h3'),('stock','Kitchen','M5 2h14v20H5zM5 10h14M8 6v1M8 13v3'),('recipes','Cookbook','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'),('shop','Shop','M3 8h18l-2 13H5zM8 10V6a4 4 0 0 1 8 0v4'),('settings','Settings','M10 2h4l1 3 3-1 2 3-2 3 4 1v3l-4 1 2 3-3 2-3-2-1 4h-3l-1-4-3 2-3-3 2-3-3-1v-3l4-1-2-3 3-2 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')] %}<a href="{{ '/' if offset and id=='today' else '' }}#{{id}}"><svg viewBox="0 0 24 24"><path d="{{path}}"/></svg>{{title}}</a>{% endfor %}</nav>
+{% set dinners = meals|selectattr("0","equalto",dates[today].isoformat() ~ "-dinner")|list if today is not none else [] %}
+{% set name,m=p.days[today] if today is not none else ('',none) %}
+{% set dish=dinners[0].1 if dinners else name %}
+<section id=settings>{% include 'setup.html' %}</section>
+<section id=today><div class=spread><main>{{photo(dish)}}<small>{{'EATEN' if dinners else 'TONIGHT'}} · {{p.window|join(' – ')}}</small>
+<h1>{{dish or 'What’s for dinner?'}}</h1>
+{% if m and not dinners %}<output>{{duration(m)}} total · Serves 1</output>{% endif %}
+{% if dish and not dinners %}<button class=cta id=cook>Cooking mode →</button>{% else %}<a class=cta href="#week">Plan dinners →</a>{% endif %}</main>
+<div><h2>Up next</h2>{% for t,s in upcoming %}<article><time>{{t.strftime('%a %d')}}<br>{{t.strftime('%H:%M')}}</time><span>{{s}}</span></article>{% else %}No upcoming reminders.{% endfor %}
+<a href="#week"><article><span>View the week</span> →</article></a></div></div>
+<div class=row><h2>Recently eaten</h2><a href="#meals">History →</a></div>
+{% for key,title,rating,items in meals[:3] %}<a href="#meals"><article>{{photo(title)}}<span>{{title}}</span>{% if rating!=none %}<time>★ {{'%g'|format(rating)}}/10</time>{% endif %}</article></a>{% else %}No meals logged yet.{% endfor %}
+</section>
+<dialog><h2>{{dish}}</h2><p>{% if m %}{{duration(m)}} total · {% endif %}Dinner {{p.window|join(' – ')}}</p>
+{% if dish in recipes %}<p class=method>{{recipes[dish].method}}</p>{% endif %}<label>Kitchen timer · minutes <input id=mins type=number min=1 max=1440 value=10></label><output id=clock>10:00</output><button id=start>Start</button><button id=reset>Reset</button><button id=closeTimer>Close</button><p>Keep this page open. Timer only, no appliance controls.</p></dialog>
+{% include 'book.html' %}
+<section id=meals><h2>Meals eaten</h2>{% for key,title,rating,items in meals %}<p><strong>{{key}} · {{title}}</strong>{% if rating is not none %} · {{ "%g"|format(rating) }}/10{% endif %}</p>{% for x in items %}<div>{{x.label}} · {{x.status}}</div>{% endfor %}{% if items|rejectattr("status","equalto","deducted")|list %}<small>Unreconciled portions are logged but not deducted from pack counts.</small>{% endif %}{% endfor %}</section>
+<section id=week><div class=row><a href="?week={{offset-1}}#week">← Previous</a><a href="/#week">This week</a><a href="?week={{offset+1}}#week">Next →</a></div><h2>The week</h2><small>{{dates[0].strftime('%d %b')}} — {{dates[-1].strftime('%d %b')}} · Tap to edit</small>
+{% for name,m in p.days %}{% set i=loop.index0 %}<div class=day><details><summary><time>{{dates[i].strftime('%a %d')}}</time>{{photo(name)}}<span>{{name or 'Skipped'}}</span></summary>
+<form method=post>{{action('save')}}<input type=hidden name=day value="{{i}}"><input name=name aria-label="Dinner" value="{{name}}" placeholder="Leave blank to skip"><label>Total min <input type=number min=1 max=1440 name=minutes value="{{m or ''}}"></label><button>Save</button></form>
+<form method=post>{{action('swap')}}<input type=hidden name=day value="{{i}}"><select name=other aria-label="Swap with">{% for d in dates if d!=dates[i] %}<option value="{{dates.index(d)}}">{{d.strftime('%a %d')}}</option>{% endfor %}</select><button>Swap days</button></form></details>
+<form method=post class=moves>{{action('swap')}}<input type=hidden name=day value="{{i}}">
+{% for j,arrow in [(i-1,'↑'),(i+1,'↓')] %}<button name=other value="{{j}}" {% if j<0 or j>6 %}disabled{% else %}aria-label="Swap {{dates[i].strftime('%A')}} with {{dates[j].strftime('%A')}}"{% endif %}>{{arrow}}</button>{% endfor %}</form></div>{% endfor %}</section>
+<section id=stock><h2>My kitchen</h2><input type=search placeholder="Find a product or scan code" aria-label="Find a product or scan code">
+{% if not g %}Grocy unavailable. Refresh to retry.{% else %}
+{% macro version() %}<input type=hidden name=version value="{{state.rev}}">{% endmacro %}
+{% include 'receipt.html' %}<button type=button id=scan hidden>Scan barcode</button><video hidden playsinline muted id=camera width=270></video><p id=scanstatus role=status></p>
+{% if state.pending %}<p class=warn>Stock update interrupted. Check Grocy before making further changes.</p>{% endif %}
+{% for key,item in state.leftovers.items() if item.q %}
+<form method=post>{{action('left')}}{{version()}}<input type=hidden name=batch value="{{key}}"><span><small>COOKED · {{item.q}} portions</small><br>{{item.name}}</span><button name=delta value="-1">−</button><button name=delta value="1">+</button></form>{% endfor %}
+<details><summary>Record a cook & leftovers</summary>
+<form method=post>{{action('cooked')}}{{version()}}
+<input name=dish required placeholder="Dish name" aria-label="Dish name">
+<small>Enter only what you used for the whole batch. Leave everything else blank.</small>
+{% for x in g.products if x.active|int %}{% set r=balances.get(x.id|int) %}
+{% if r and r.q>0 %}<label class=measure><span>{{x.name}} · {{r.q}} {{r.unit}}</span><input type=number name="use_{{x.id}}" min=0 max="{{r.q}}" placeholder="0"></label>{% endif %}{% endfor %}
+<label class=measure><span>Leftover portions to keep</span><input type=number name=left min=0 max=100 value=0></label>
+<button>Confirm cooking</button></form></details>
+<label><input type=checkbox id=empty> Show empty & uncounted</label>
+{% set stock={} %}{% for row in g.stock %}{% set _=stock.update({row.product.id|int:row}) %}{% endfor %}
+{% for x in g.products if x.active|int %}
+{% set row=stock.get(x.id|int) %}{% set r=balances.get(x.id|int,dict(q=0,unit='packs')) %}
+{% set info=p.stock.get(x.name.lower(),{}) %}
+{% set dt=info.use_by or info.best_before or (row.best_before_date if row and row.best_before_date!='2999-12-31' else '') %}
+<details data-codes="{{codes.get(x.id|int,[])|join(' ')}}" data-date="{{dt if r.q else ''}}" {% if not r.q %}data-empty hidden{% endif %}><summary><span>{{x.name}}<br><small>{{r.q ~ ' ' ~ r.unit if r.q else 'Empty / not counted'}}</small></span>{% if not r.q %}{% set dt='' %}{% endif %}<small>{{('Use by' if info.use_by else 'Best before') if dt else 'Date unknown'}} {{dt}}</small></summary>
+{% if x.id|int in balances %}<form method=post>{{action('adjust')}}{{version()}}<input type=hidden name=id value="{{x.id}}">
+<button name=delta value="-1" aria-label="Subtract">−</button><input class=qty type=number min=1 required name=units value=1 aria-label="Quantity">{{r.unit}}<button name=delta value="1" aria-label="Increase">+</button></form>{% endif %}
+<form method=post>{{action('size')}}{{version()}}<input type=hidden name=id value="{{x.id}}"><label>Per pack <input name=size type=number required min=1 max=100000 value="{{r.size or 1}}"></label><input name=unit required placeholder="Unit" value="{{r.unit}}"><button>Set pack size</button></form>
+<form method=post>{{action('add')}}{{version()}}<input type=hidden name=id value="{{x.id}}"><input required type=number min=1 max=100 placeholder=Packs name=amount><select name=where required><option value="">Location</option>{% for l in g.locations %}<option value="{{l.id}}">{{l.name}}</option>{% endfor %}</select><input name=expiry type=date required value="{{dt}}"><button>Add packs</button></form>
+{% if not row and not r.q %}<form method=post>{{action('archive')}}<input type=hidden name=id value="{{x.id}}"><button>Remove from kitchen</button></form>{% endif %}</details>{% endfor %}{% endif %}</section>
+<section id=shop><h2>Next shop</h2>{% if g %}{% for x in g.shopping_list if not x.done|int %}<form method=post>{{action('done')}}<input type=hidden name=id value="{{x.id}}"><button>Bought</button>{{x.note}}</form><form method=post>{{action('remove_shop')}}<input type=hidden name=id value="{{x.id}}"><button>Delete from list</button></form>{% else %}Nothing listed yet.{% endfor %}<form method=post>{{action('buy')}}<input name=note required placeholder="e.g. 4 burger rolls"><button>Add to list</button></form>{% else %}Grocy unavailable{% endif %}</section></html>
