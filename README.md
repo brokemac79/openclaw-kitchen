@@ -16,10 +16,16 @@ A self-hosted weekly dinner planner with a cookbook, portion tracking and a shar
 
 From the repository root with Docker Compose, on a trusted local computer:
 
-    DEMO=1 DATA_VOLUME=demo docker compose up -d --build kitchen
-    docker compose exec kitchen cat private/password
+    DEMO=1 DATA_VOLUME=demo KITCHEN_PORT=5198 docker compose -p openclaw-kitchen-demo up -d --build kitchen
+    docker compose -p openclaw-kitchen-demo exec kitchen cat private/password
 
-Open http://127.0.0.1:5197 as **kitchen** with the generated password. Keep it private. Demo uses an isolated volume and no Grocy connection. Try searching for 1234567890128, swapping two meals, or saving a recipe. Stop with docker compose down. Close the browser session before changing credentials.
+Open http://127.0.0.1:5198 as **kitchen** with the generated password. Keep it private. The demo uses a separate Compose project, loopback port and data volume, and does not start Grocy. If port 5198 is in use, choose another free port and use it in both the start command and browser URL. Use a project name that is not already in use by a real stack, and keep that name the same in all three commands.
+
+Try searching for 1234567890128, swapping two meals, or saving a recipe. To stop only the demo:
+
+    docker compose -p openclaw-kitchen-demo down
+
+Close the browser session before changing credentials.
 
 ## Start a real kitchen
 
